@@ -82,9 +82,9 @@ jobs:
             response="000"
           }
           echo "response=$response" >> $GITHUB_OUTPUT
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: ${{ steps.fxserver-artifact.outputs.response == '200' }}
-      - uses: docker/login-action@v3
+      - uses: docker/login-action@v4
         if: ${{ steps.fxserver-artifact.outputs.response == '200' }}
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
@@ -101,7 +101,7 @@ jobs:
             echo "$tags"
             echo "EOF"
           } >> $GITHUB_OUTPUT
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@v7
         if: ${{ steps.fxserver-artifact.outputs.response == '200' }}
         with:
           push: true
