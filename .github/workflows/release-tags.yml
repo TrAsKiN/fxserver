@@ -8,10 +8,9 @@ on:
       tag:
         required: true
         type: choice
-        default: "all"
+        default: "recommended"
         options:
           - recommended
-          - optional
 
 jobs:
   release-tags:
