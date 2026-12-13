@@ -1,10 +1,13 @@
 FROM alpine:latest AS base
-ARG artifact="\\d+"
-RUN apk -U upgrade --no-cache && apk -U add --no-cache curl jq && \
-    hash=$(curl -H "Accept: application/vnd.github.v3+json" \
-        "https://api.github.com/repos/citizenfx/fivem/tags?per_page=100" | \
-        jq -r 'first(.[] | {name: .name | match("v1.0.0.('${artifact}')").captures | .[].string, hash: .commit.sha} | join("-"))') && \
-    curl https://runtime.fivem.net/artifacts/fivem/build_proot_linux/master/$hash/fx.tar.xz | tar xJ -C /tmp
+# Direct download link of the Linux fx.tar.xz archive, resolved by the workflow
+# from https://changelogs-live.fivem.net/api/changelog/versions/linux/server
+# or from https://docs.fivem.net/docs/server-download/?platform=legacy&os=linux
+ARG artifact_url
+RUN test -n "$artifact_url" || { echo "The artifact_url build argument is required." >&2; exit 1; } && \
+    apk -U add --no-cache curl && \
+    curl -fsSL --retry 3 -o /tmp/fx.tar.xz "$artifact_url" && \
+    tar xJf /tmp/fx.tar.xz -C /tmp && \
+    rm /tmp/fx.tar.xz
 
 FROM scratch
 COPY --from=base /tmp/alpine/ /
