@@ -1,13 +1,13 @@
 name: Automatic building of docker image
+# GitHub schedules are late by hours or skipped, so an external scheduler (n8n)
+# dispatches this workflow every hour with no input, which builds the latest build.
 on:
-  schedule:
-    - cron: "*/20 * * * *"
   push:
   workflow_dispatch:
     inputs:
       build_number:
-        description: 'FiveM build number - must be a positive integer (e.g., 38790). Check https://docs.fivem.net/docs/server-download/?platform=legacy&os=linux for available builds.'
-        required: true
+        description: 'FiveM build number - a positive integer (e.g., 38790). Leave empty for the latest build. Check https://docs.fivem.net/docs/server-download/?platform=legacy&os=linux for available builds.'
+        required: false
         type: number
 jobs:
   auto-build:
@@ -38,7 +38,7 @@ jobs:
           LATEST_BUILD: ${{ steps.latest-fivem-build.outputs.build }}
           LATEST_URL: ${{ steps.latest-fivem-build.outputs.url }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "$INPUT_BUILD" != "$LATEST_BUILD" ]; then
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "$INPUT_BUILD" ] && [ "$INPUT_BUILD" != "$LATEST_BUILD" ]; then
             # Older builds are only listed on the download page of the documentation.
             page=$(curl -sSfL --retry 3 --retry-delay 5 --retry-all-errors "https://docs.fivem.net/docs/server-download/?platform=legacy&os=linux") || {
               echo "Error: Failed to fetch the FiveM server download page." >&2
